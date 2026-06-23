@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kafi Pay — Publicité</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #07101e;
+    --gold: #FFD700;
+    --gold2: #FFC200;
+    --gold3: #ff9d00;
+    --text: #eef2ff;
+    --muted: #5c7a9e;
+    --success: #00d4a0;
+    --card-bg: rgba(255,255,255,0.04);
+    --glass: rgba(255, 215, 0, 0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    overflow: hidden;
+    width: 100vw;
+    height: 100vh;
+    cursor: none;
+  }
+
+  /* ─── CANVAS PARTICLES ─── */
+  #canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ─── SCENES ─── */
+  .scene {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.8s cubic-bezier(0.4,0,0.2,1);
+  }
+  .scene.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  /* ─── BACKGROUND BLOBS ─── */
+  .blob {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.12;
+    pointer-events: none;
+    z-index: 1;
+    animation: blobMove 8s ease-in-out infinite alternate;
+  }
+  .blob1 { width: 500px; height: 500px; background: var(--gold); top: -150px; left: -150px; animation-delay: 0s; }
+  .blob2 { width: 400px; height: 400px; background: #00d4a0; bottom: -100px; right: -100px; animation-delay: -3s; }
+  .blob3 { width: 300px; height: 300px; background: #7c3aed; top: 40%; left: 60%; animation-delay: -5s; }
+
+  @keyframes blobMove {
+    from { transform: translate(0, 0) scale(1); }
+    to   { transform: translate(30px, 20px) scale(1.1); }
+  }
+
+  /* ─── SCENE 1 : LOGO ─── */
+  .logo-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+
+  .logo-ring {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    border: 3px solid transparent;
+    background: linear-gradient(var(--bg), var(--bg)) padding-box,
+                linear-gradient(135deg, var(--gold), var(--gold3), var(--success)) border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    animation: ringPop 0.6s cubic-bezier(0.34,1.56,0.64,1) both;
+    animation-delay: 0.3s;
+    opacity: 0;
+  }
+
+  @keyframes ringPop {
+    from { opacity: 0; transform: scale(0.3) rotate(-180deg); }
+    to   { opacity: 1; transform: scale(1) rotate(0deg); }
+  }
+
+  .logo-ring::before {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    background: conic-gradient(var(--gold), var(--gold3), var(--success), var(--gold));
+    z-index: -1;
+    animation: rotateBorder 4s linear infinite;
+    opacity: 0.5;
+    filter: blur(6px);
+  }
+
+  @keyframes rotateBorder {
+    to { transform: rotate(360deg); }
+  }
+
+  .logo-k {
+    font-family: 'Playfair Display', serif;
+    font-size: 72px;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--gold), #fff, var(--gold2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+  }
+
+  .logo-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 52px;
+    font-weight: 700;
+    letter-spacing: 6px;
+    background: linear-gradient(135deg, var(--gold), #fff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-top: 24px;
+    opacity: 0;
+    animation: slideUp 0.7s cubic-bezier(0.34,1.2,0.64,1) both;
+    animation-delay: 0.8s;
+  }
+
+  .logo-sub {
+    font-size: 16px;
+    color: var(--muted);
+    letter-spacing: 8px;
+    text-transform: uppercase;
+    margin-top: 8px;
+    opacity: 0;
+    animation: slideUp 0.7s ease both;
+    animation-delay: 1.2s;
+  }
+
+  /* ─── SCENE 2 : TAGLINE ─── */
+  .tagline-big {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 6vw, 80px);
+    font-weight: 900;
+    text-align: center;
+    line-height: 1.15;
+    max-width: 900px;
+    padding: 0 24px;
+  }
+
+  .tagline-big .line {
+    display: block;
+    overflow: hidden;
+  }
+
+  .tagline-big .line span {
+    display: block;
+    transform: translateY(120%);
+    transition: transform 0.8s cubic-bezier(0.16,1,0.3,1);
+  }
+
+  .tagline-big .line span.in { transform: translateY(0); }
+
+  .tagline-big .gold { color: var(--gold); }
+
+  .tagline-desc {
+    font-size: 18px;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 28px;
+    max-width: 600px;
+    line-height: 1.6;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.8s ease 1s;
+  }
+
+  .tagline-desc.in { opacity: 1; transform: translateY(0); }
+
+  /* ─── SCENE 3 : FEATURES ─── */
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    max-width: 1100px;
+    padding: 0 24px;
+    width: 100%;
+  }
+
+  .feat-card {
+    background: var(--card-bg);
+    border: 1px solid rgba(255,215,0,0.15);
+    border-radius: 24px;
+    padding: 36px 28px;
+    backdrop-filter: blur(20px);
+    position: relative;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(60px) scale(0.95);
+    transition: all 0.7s cubic-bezier(0.34,1.1,0.64,1);
+  }
+
+  .feat-card.in {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  .feat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .feat-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at top left, rgba(255,215,0,0.07), transparent 60%);
+  }
+
+  .feat-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    margin-bottom: 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .feat-icon.deposit { background: rgba(255,215,0,0.12); }
+  .feat-icon.withdraw { background: rgba(0,212,160,0.12); }
+  .feat-icon.secure { background: rgba(124,58,237,0.12); }
+
+  .feat-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .feat-desc {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.6;
+    position: relative;
+    z-index: 1;
+  }
+
+  .feat-badge {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    position: relative;
+    z-index: 1;
+  }
+
+  .feat-badge.gold { background: rgba(255,215,0,0.15); color: var(--gold); }
+  .feat-badge.green { background: rgba(0,212,160,0.15); color: var(--success); }
+  .feat-badge.purple { background: rgba(124,58,237,0.15); color: #a78bfa; }
+
+  /* ─── SCENE 4 : STATS ─── */
+  .stats-wrap {
+    text-align: center;
+    width: 100%;
+    max-width: 900px;
+    padding: 0 24px;
+  }
+
+  .stats-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 4vw, 52px);
+    font-weight: 900;
+    margin-bottom: 60px;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.8s ease;
+  }
+
+  .stats-title.in { opacity: 1; transform: translateY(0); }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+  }
+
+  .stat-item {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: all 0.8s cubic-bezier(0.34,1.1,0.64,1);
+  }
+
+  .stat-item.in { opacity: 1; transform: translateY(0); }
+
+  .stat-number {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(42px, 6vw, 80px);
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--gold), var(--text));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+  }
+
+  .stat-unit {
+    font-size: 22px;
+    background: linear-gradient(135deg, var(--gold), var(--text));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .stat-label {
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 8px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* ─── SCENE 5 : PHONE MOCKUP ─── */
+  .phone-scene {
+    display: flex;
+    align-items: center;
+    gap: 80px;
+    max-width: 1000px;
+    padding: 0 24px;
+    width: 100%;
+  }
+
+  .phone-text { flex: 1; }
+
+  .phone-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: rgba(0,212,160,0.12);
+    border: 1px solid rgba(0,212,160,0.3);
+    color: var(--success);
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 24px;
+    opacity: 0;
+    transition: opacity 0.6s ease 0.1s;
+  }
+
+  .phone-badge.in { opacity: 1; }
+  .phone-badge::before { content: '●'; animation: blinkDot 1s infinite; }
+
+  @keyframes blinkDot {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .phone-heading {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 3.5vw, 50px);
+    font-weight: 900;
+    line-height: 1.2;
+    margin-bottom: 20px;
+    opacity: 0;
+    transform: translateX(-40px);
+    transition: all 0.8s cubic-bezier(0.34,1.1,0.64,1) 0.2s;
+  }
+
+  .phone-heading.in { opacity: 1; transform: translateX(0); }
+
+  .phone-points {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .phone-points li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 15px;
+    color: var(--muted);
+    opacity: 0;
+    transform: translateX(-30px);
+    transition: all 0.7s cubic-bezier(0.34,1.1,0.64,1);
+  }
+
+  .phone-points li.in { opacity: 1; transform: translateX(0); }
+
+  .phone-points li::before {
+    content: '✦';
+    color: var(--gold);
+    font-size: 10px;
+    flex-shrink: 0;
+  }
+
+  .phone-mockup {
+    width: 260px;
+    flex-shrink: 0;
+    opacity: 0;
+    transform: translateX(60px) rotate(3deg);
+    transition: all 1s cubic-bezier(0.34,1.1,0.64,1) 0.3s;
+  }
+
+  .phone-mockup.in { opacity: 1; transform: translateX(0) rotate(-2deg); }
+
+  .phone-frame {
+    background: linear-gradient(160deg, #1a2a3a, #0d1b2a);
+    border-radius: 40px;
+    padding: 16px 12px;
+    border: 2px solid rgba(255,215,0,0.2);
+    box-shadow: 0 0 60px rgba(255,215,0,0.1), 0 40px 80px rgba(0,0,0,0.5);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .phone-frame::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 6px;
+    background: rgba(255,215,0,0.3);
+    border-radius: 0 0 8px 8px;
+  }
+
+  .phone-screen {
+    background: var(--bg);
+    border-radius: 30px;
+    padding: 20px 16px;
+    min-height: 420px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ps-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .ps-logo {
+    width: 32px; height: 32px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--gold), var(--gold3));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: 16px;
+    color: var(--bg);
+  }
+
+  .ps-name {
+    font-size: 13px;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--gold), #fff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .ps-secure {
+    margin-left: auto;
+    font-size: 10px;
+    color: var(--success);
+    background: rgba(0,212,160,0.1);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .ps-tab-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .ps-tab {
+    flex: 1;
+    padding: 7px;
+    border-radius: 10px;
+    font-size: 10px;
+    text-align: center;
+    font-weight: 600;
+    color: var(--muted);
+    background: rgba(255,255,255,0.04);
+  }
+
+  .ps-tab.act {
+    background: rgba(255,215,0,0.15);
+    color: var(--gold);
+  }
+
+  .ps-card {
+    background: rgba(255,255,255,0.04);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 10px;
+    border: 1px solid rgba(255,215,0,0.08);
+  }
+
+  .ps-label { font-size: 9px; color: var(--muted); margin-bottom: 5px; }
+
+  .ps-input {
+    background: rgba(255,255,255,0.06);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 11px;
+    color: var(--text);
+  }
+
+  .ps-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 8px;
+  }
+
+  .ps-waafi { font-size: 9px; color: var(--muted); }
+  .ps-num { font-size: 12px; font-weight: 700; color: var(--gold); }
+
+  .ps-btn {
+    width: 100%;
+    padding: 11px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--gold), var(--gold3));
+    color: var(--bg);
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    margin-top: 12px;
+    animation: btnPulse 2s ease infinite;
+  }
+
+  @keyframes btnPulse {
+    0%,100% { box-shadow: 0 0 0 0 rgba(255,215,0,0.4); }
+    50% { box-shadow: 0 0 0 8px rgba(255,215,0,0); }
+  }
+
+  /* ─── SCENE 6 : CTA ─── */
+  .cta-scene {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+  }
+
+  .cta-headline {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 6vw, 80px);
+    font-weight: 900;
+    line-height: 1.1;
+    max-width: 800px;
+    opacity: 0;
+    transform: scale(0.9);
+    transition: all 0.9s cubic-bezier(0.34,1.1,0.64,1);
+  }
+
+  .cta-headline.in { opacity: 1; transform: scale(1); }
+
+  .cta-sub {
+    font-size: 18px;
+    color: var(--muted);
+    opacity: 0;
+    transition: opacity 0.8s ease 0.5s;
+  }
+
+  .cta-sub.in { opacity: 1; }
+
+  .cta-buttons {
+    display: flex;
+    gap: 16px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.8s ease 0.8s;
+  }
+
+  .cta-buttons.in { opacity: 1; transform: translateY(0); }
+
+  .btn-primary {
+    padding: 16px 40px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--gold), var(--gold3));
+    color: var(--bg);
+    font-size: 16px;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s ease;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .btn-primary::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.3), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .btn-primary:hover { transform: scale(1.05); }
+  .btn-primary:hover::before { opacity: 1; }
+
+  .btn-primary::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--gold), var(--gold3));
+    z-index: -1;
+    filter: blur(12px);
+    opacity: 0.5;
+    animation: glowPulse 2s ease infinite;
+  }
+
+  @keyframes glowPulse {
+    0%,100% { opacity: 0.5; transform: scale(1); }
+    50% { opacity: 0.8; transform: scale(1.05); }
+  }
+
+  .btn-secondary {
+    padding: 16px 40px;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 600;
+    border: 1px solid rgba(255,215,0,0.3);
+    cursor: pointer;
+    transition: all 0.3s;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .btn-secondary:hover {
+    background: rgba(255,215,0,0.08);
+    border-color: var(--gold);
+  }
+
+  /* ─── PROGRESS BAR ─── */
+  .progress-bar {
+    position: fixed;
+    bottom: 0; left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--gold3), var(--success));
+    z-index: 100;
+    transition: width 0.3s ease;
+  }
+
+  /* ─── SCENE DOTS ─── */
+  .scene-dots {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 10px;
+    z-index: 100;
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.2);
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .dot.active {
+    width: 28px;
+    background: var(--gold);
+  }
+
+  /* ─── SKIP BUTTON ─── */
+  .skip-btn {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    padding: 8px 20px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    z-index: 100;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    backdrop-filter: blur(12px);
+  }
+
+  .skip-btn:hover { background: rgba(255,255,255,0.14); color: var(--text); }
+
+  /* ─── LOGO WATERMARK ─── */
+  .watermark {
+    position: fixed;
+    top: 24px;
+    left: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 100;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+
+  .watermark.show { opacity: 1; }
+
+  .wm-ring {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), var(--gold3));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: 18px;
+    color: var(--bg);
+  }
+
+  .wm-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--gold), #fff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 2px;
+  }
+
+  /* ─── CURSOR ─── */
+  .cursor {
+    position: fixed;
+    width: 12px;
+    height: 12px;
+    background: var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease, width 0.3s, height 0.3s, opacity 0.3s;
+    mix-blend-mode: screen;
+  }
+
+  .cursor-ring {
+    position: fixed;
+    width: 40px;
+    height: 40px;
+    border: 1.5px solid rgba(255,215,0,0.5);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.15s ease, width 0.3s, height 0.3s;
+  }
+
+  /* ─── REPLAY BUTTON ─── */
+  .replay-btn {
+    position: fixed;
+    bottom: 70px;
+    right: 24px;
+    padding: 10px 22px;
+    border-radius: 999px;
+    background: rgba(255,215,0,0.1);
+    border: 1px solid rgba(255,215,0,0.3);
+    color: var(--gold);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    z-index: 100;
+    display: none;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.3s;
+    backdrop-filter: blur(12px);
+  }
+
+  .replay-btn:hover { background: rgba(255,215,0,0.2); }
+  .replay-btn.show { display: flex; }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 768px) {
+    .features-grid { grid-template-columns: 1fr; gap: 16px; overflow-y: auto; max-height: 80vh; padding-bottom: 20px; }
+    .stats-grid { grid-template-columns: 1fr; gap: 24px; }
+    .phone-scene { flex-direction: column; gap: 32px; }
+    .phone-mockup { width: 200px; }
+    .phone-heading { font-size: 28px; }
+    .cta-buttons { flex-direction: column; }
+    .watermark.show { opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- Canvas -->
+<canvas id="canvas"></canvas>
+
+<!-- Background blobs -->
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+<div class="blob blob3"></div>
+
+<!-- Watermark -->
+<div class="watermark" id="watermark">
+  <div class="wm-ring">K</div>
+  <div class="wm-name">KAFI PAY</div>
+</div>
+
+<!-- Skip -->
+<button class="skip-btn" onclick="goToScene(5)">Passer ›</button>
+
+<!-- Replay -->
+<button class="replay-btn" id="replayBtn" onclick="replay()">↺ Rejouer</button>
+
+<!-- Progress -->
+<div class="progress-bar" id="progressBar" style="width:0%"></div>
+
+<!-- Scene dots -->
+<div class="scene-dots" id="dots"></div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- SCENE 1 : LOGO -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="scene" id="scene-0">
+  <div class="logo-wrap">
+    <div class="logo-ring"><span class="logo-k">K</span></div>
+    <div class="logo-name">KAFI PAY</div>
+    <div class="logo-sub">Plateforme de Paiement</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- SCENE 2 : TAGLINE -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="scene" id="scene-1">
+  <div class="tagline-big">
+    <span class="line"><span>Rechargez &amp; Retirez</span></span>
+    <span class="line"><span class="gold">en quelques secondes.</span></span>
+  </div>
+  <p class="tagline-desc">
+    Kafi Pay vous offre la solution la plus rapide et la plus sécurisée pour gérer vos transactions 1xBet via Waafi.
+  </p>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- SCENE 3 : FEATURES -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="scene" id="scene-2">
+  <div class="features-grid">
+
+    <div class="feat-card" id="fc0">
+      <div class="feat-icon deposit">💰</div>
+      <div class="feat-title">Dépôt Instantané</div>
+      <div class="feat-desc">Rechargez votre compte 1xBet directement depuis votre Waafi en quelques clics. Aucune attente inutile.</div>
+      <span class="feat-badge gold">Dépôt 1xBet</span>
+    </div>
+
+    <div class="feat-card" id="fc1">
+      <div class="feat-icon withdraw">⚡</div>
+      <div class="feat-title">Retrait Rapide</div>
+      <div class="feat-desc">Transférez vos gains directement vers votre Waafi. Transaction confirmée en temps réel par notre équipe.</div>
+      <span class="feat-badge green">Retrait Waafi</span>
+    </div>
+
+    <div class="feat-card" id="fc2">
+      <div class="feat-icon secure">🛡️</div>
+      <div class="feat-title">100% Sécurisé</div>
+      <div class="feat-desc">Chaque transaction est vérifiée manuellement. Votre argent est protégé à chaque étape du processus.</div>
+      <span class="feat-badge purple">Garanti</span>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- SCENE 4 : STATS -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="scene" id="scene-3">
+  <div class="stats-wrap">
+    <h2 class="stats-title" id="statsTitle">Des chiffres qui parlent d'eux-mêmes</h2>
+    <div class="stats-grid">
+      <div class="stat-item" id="si0">
+        <div class="stat-number"><span id="cnt0">0</span><span class="stat-unit">K+</span></div>
+        <div class="stat-label">Transactions</div>
+      </div>
+      <div class="stat-item" id="si1">
+        <div class="stat-number"><span id="cnt1">0</span><span class="stat-unit">%</span></div>
+        <div class="stat-label">Taux de succès</div>
+      </div>
+      <div class="stat-item" id="si2">
+        <div class="stat-number"><span id="cnt2">0</span><span class="stat-unit">s</span></div>
+        <div class="stat-label">Temps de traitement</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- SCENE 5 : PHONE MOCKUP -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="scene" id="scene-4">
+  <div class="phone-scene">
+    <div class="phone-text">
+      <div class="phone-badge" id="phoneBadge">En ligne 24/7</div>
+      <h2 class="phone-heading" id="phoneHeading">
+        Votre plateforme,<br>
+        <span style="color:var(--gold)">partout, toujours.</span>
+      </h2>
+      <ul class="phone-points" id="phonePoints">
+        <li>Suivi de commande en temps réel</li>
+        <li>Support WhatsApp instantané</li>
+        <li>Code promo exclusif pour chaque dépôt</li>
+        <li>Interface simple et intuitive</li>
+        <li>Notifications de statut automatiques</li>
+      </ul>
+    </div>
+
+    <div class="phone-mockup" id="phoneMockup">
+      <div class="phone-frame">
+        <div class="phone-screen">
+          <div class="ps-header">
+            <div class="ps-logo">K</div>
+            <div class="ps-name">KAFI PAY</div>
+            <div class="ps-secure">✓ Sécurisé</div>
+          </div>
+          <div class="ps-tab-row">
+            <div class="ps-tab act">Dépôt 1xBet</div>
+            <div class="ps-tab">Retrait 1xBet</div>
+          </div>
+          <div class="ps-card">
+            <div class="ps-label">Montant (USD)</div>
+            <div class="ps-input">25.00</div>
+          </div>
+          <div class="ps-card">
+            <div class="ps-label">ID 1xBet</div>
+            <div class="ps-input">123456789</div>
+          </div>
+          <div class="ps-card">
+            <div class="ps-label">Paiement Waafi</div>
+            <div class="ps-row">
+              <div>
+                <div class="ps-waafi">Numéro Waafi</div>
+                <div class="ps-num">77 XX XX XX</div>
+              </div>
+              <div style="color:var(--gold);font-size:10px;font-weight:700;">COPIER</div>
+            </div>
+          </div>
+          <div class="ps-btn">✓ Confirmer le dépôt</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- SCENE 6 : CTA -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="scene" id="scene-5">
+  <div class="cta-scene">
+    <h1 class="cta-headline" id="ctaHeadline">
+      Prêt à commencer ?<br>
+      <span style="color:var(--gold)">C'est gratuit.</span>
+    </h1>
+    <p class="cta-sub" id="ctaSub">
+      Rejoignez des milliers d'utilisateurs qui font confiance à Kafi Pay chaque jour.
+    </p>
+    <div class="cta-buttons" id="ctaBtns">
+      <a class="btn-primary" href="index-final-2-2.html">Commencer maintenant</a>
+      <button class="btn-secondary" onclick="replay()">↺ Revoir la publicité</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<script>
+/* ─── STATE ─── */
+const TOTAL_SCENES = 6;
+let currentScene = 0;
+let sceneTimer = null;
+let isTransitioning = false;
+
+const DURATIONS = [3500, 4000, 5000, 5000, 5500, 9999];
+
+/* ─── INIT ─── */
+window.addEventListener('load', () => {
+  buildDots();
+  initCanvas();
+  initCursor();
+  startScene(0);
+});
+
+/* ─── DOTS ─── */
+function buildDots() {
+  const wrap = document.getElementById('dots');
+  for (let i = 0; i < TOTAL_SCENES; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot';
+    d.onclick = () => goToScene(i);
+    wrap.appendChild(d);
+  }
+}
+
+function updateDots(i) {
+  document.querySelectorAll('.dot').forEach((d, idx) => {
+    d.classList.toggle('active', idx === i);
+  });
+}
+
+function updateProgress(i) {
+  const pct = ((i + 1) / TOTAL_SCENES) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+
+/* ─── SCENE ENGINE ─── */
+function startScene(idx) {
+  if (idx >= TOTAL_SCENES) { endPromo(); return; }
+
+  clearTimeout(sceneTimer);
+  currentScene = idx;
+
+  // Hide all
+  document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+
+  // Show watermark after scene 0
+  document.getElementById('watermark').classList.toggle('show', idx > 0);
+
+  // Show current
+  const scene = document.getElementById(`scene-${idx}`);
+  if (!scene) return;
+
+  scene.classList.add('active');
+  updateDots(idx);
+  updateProgress(idx);
+
+  // Animate scene content
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => animateScene(idx));
+  });
+
+  if (idx < TOTAL_SCENES - 1) {
+    sceneTimer = setTimeout(() => nextScene(), DURATIONS[idx]);
+  }
+}
+
+function nextScene() { if (currentScene < TOTAL_SCENES - 1) goToScene(currentScene + 1); }
+function prevScene() { if (currentScene > 0) goToScene(currentScene - 1); }
+
+function goToScene(i) {
+  clearTimeout(sceneTimer);
+  startScene(i);
+}
+
+function endPromo() {
+  document.getElementById('replayBtn').classList.add('show');
+}
+
+function replay() {
+  document.getElementById('replayBtn').classList.remove('show');
+  goToScene(0);
+}
+
+/* ─── PER-SCENE ANIMATIONS ─── */
+function animateScene(idx) {
+  if (idx === 1) animScene1();
+  if (idx === 2) animScene2();
+  if (idx === 3) animScene3();
+  if (idx === 4) animScene4();
+  if (idx === 5) animScene5();
+}
+
+function animScene1() {
+  const lines = document.querySelectorAll('#scene-1 .line span');
+  lines.forEach((l, i) => {
+    setTimeout(() => l.classList.add('in'), 200 + i * 200);
+  });
+  const desc = document.querySelector('.tagline-desc');
+  desc.classList.remove('in');
+  setTimeout(() => desc.classList.add('in'), 900);
+}
+
+function animScene2() {
+  ['fc0','fc1','fc2'].forEach((id, i) => {
+    const el = document.getElementById(id);
+    el.classList.remove('in');
+    setTimeout(() => el.classList.add('in'), 200 + i * 200);
+  });
+}
+
+function animScene3() {
+  const title = document.getElementById('statsTitle');
+  title.classList.remove('in');
+  setTimeout(() => title.classList.add('in'), 100);
+
+  ['si0','si1','si2'].forEach((id, i) => {
+    const el = document.getElementById(id);
+    el.classList.remove('in');
+    setTimeout(() => {
+      el.classList.add('in');
+    }, 400 + i * 200);
+  });
+
+  // Counter targets and IDs
+  const targets = [50, 99, 30];
+  const ids = ['cnt0', 'cnt1', 'cnt2'];
+  ids.forEach((id, i) => {
+    document.getElementById(id).textContent = '0';
+    setTimeout(() => {
+      animCounter(id, 0, targets[i], 1800);
+    }, 500 + i * 200);
+  });
+}
+
+function animScene4() {
+  document.getElementById('phoneBadge').classList.remove('in');
+  document.getElementById('phoneHeading').classList.remove('in');
+  document.getElementById('phoneMockup').classList.remove('in');
+  document.querySelectorAll('#phonePoints li').forEach(li => li.classList.remove('in'));
+
+  setTimeout(() => document.getElementById('phoneBadge').classList.add('in'), 200);
+  setTimeout(() => document.getElementById('phoneHeading').classList.add('in'), 350);
+  setTimeout(() => document.getElementById('phoneMockup').classList.add('in'), 400);
+
+  document.querySelectorAll('#phonePoints li').forEach((li, i) => {
+    setTimeout(() => li.classList.add('in'), 500 + i * 150);
+  });
+}
+
+function animScene5() {
+  document.getElementById('ctaHeadline').classList.remove('in');
+  document.getElementById('ctaSub').classList.remove('in');
+  document.getElementById('ctaBtns').classList.remove('in');
+
+  setTimeout(() => document.getElementById('ctaHeadline').classList.add('in'), 100);
+  setTimeout(() => document.getElementById('ctaSub').classList.add('in'), 400);
+  setTimeout(() => document.getElementById('ctaBtns').classList.add('in'), 700);
+
+  document.getElementById('replayBtn').classList.add('show');
+}
+
+/* ─── COUNTER ─── */
+function animCounter(id, from, to, duration) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const start = performance.now();
+  function update(ts) {
+    const progress = Math.min((ts - start) / duration, 1);
+    const ease = 1 - Math.pow(1 - progress, 3);
+    el.textContent = Math.round(from + (to - from) * ease);
+    if (progress < 1) requestAnimationFrame(update);
+  }
+  requestAnimationFrame(update);
+}
+
+/* ─── KEYBOARD ─── */
+window.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextScene(); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); prevScene(); }
+  if (e.key === 'r' || e.key === 'R') replay();
+});
+
+/* ─── TOUCH SWIPE ─── */
+let touchStart = 0;
+window.addEventListener('touchstart', e => { touchStart = e.touches[0].clientX; });
+window.addEventListener('touchend', e => {
+  const diff = touchStart - e.changedTouches[0].clientX;
+  if (Math.abs(diff) > 50) { diff > 0 ? nextScene() : prevScene(); }
+});
+
+/* ─── CUSTOM CURSOR ─── */
+function initCursor() {
+  const cur = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = -100, my = -100, rx = -100, ry = -100;
+
+  window.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cur.style.left = mx + 'px';
+    cur.style.top = my + 'px';
+  });
+
+  function animRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animRing);
+  }
+  animRing();
+
+  document.querySelectorAll('button, a, .dot').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cur.style.width = '20px'; cur.style.height = '20px';
+      ring.style.width = '60px'; ring.style.height = '60px';
+    });
+    el.addEventListener('mouseleave', () => {
+      cur.style.width = '12px'; cur.style.height = '12px';
+      ring.style.width = '40px'; ring.style.height = '40px';
+    });
+  });
+}
+
+/* ─── CANVAS PARTICLES ─── */
+function initCanvas() {
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [];
+
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const COLORS = ['#FFD700', '#FFC200', '#00d4a0', '#7c3aed', '#ffffff'];
+
+  class Particle {
+    constructor() { this.reset(); }
+    reset() {
+      this.x = Math.random() * (W || 800);
+      this.y = Math.random() * (H || 600);
+      this.r = Math.random() * 1.5 + 0.3;
+      this.vx = (Math.random() - 0.5) * 0.3;
+      this.vy = (Math.random() - 0.5) * 0.3 - 0.1;
+      this.alpha = Math.random() * 0.5 + 0.1;
+      this.color = COLORS[Math.floor(Math.random() * COLORS.length)];
+      this.life = Math.random() * 200 + 100;
+      this.age = 0;
+    }
+    update() {
+      this.x += this.vx;
+      this.y += this.vy;
+      this.age++;
+      if (this.age > this.life || this.y < 0 || this.x < 0 || this.x > W) this.reset();
+    }
+    draw() {
+      ctx.save();
+      ctx.globalAlpha = this.alpha * (1 - this.age / this.life);
+      ctx.fillStyle = this.color;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  for (let i = 0; i < 120; i++) particles.push(new Particle());
+
+  function loop() {
+    ctx.clearRect(0, 0, W, H);
+
+    // Draw connections
+    ctx.save();
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < 80) {
+          ctx.globalAlpha = (1 - dist / 80) * 0.06;
+          ctx.strokeStyle = '#FFD700';
+          ctx.lineWidth = 0.5;
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.stroke();
+        }
+      }
+    }
+    ctx.restore();
+
+    particles.forEach(p => { p.update(); p.draw(); });
+    requestAnimationFrame(loop);
+  }
+  loop();
+}
+
+/* ─── BURST on SCENE CHANGE ─── */
+function burst(x, y) {
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+  const sparks = [];
+  for (let i = 0; i < 20; i++) {
+    const angle = (Math.PI * 2 * i) / 20;
+    const speed = Math.random() * 3 + 1;
+    sparks.push({
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      alpha: 1,
+      r: Math.random() * 3 + 1,
+      color: ['#FFD700','#FFC200','#00d4a0'][Math.floor(Math.random()*3)]
+    });
+  }
+
+  function draw() {
+    let alive = sparks.filter(s => s.alpha > 0);
+    if (!alive.length) return;
+    alive.forEach(s => {
+      s.x += s.vx; s.y += s.vy;
+      s.alpha -= 0.04;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, s.alpha);
+      ctx.fillStyle = s.color;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+// Add burst on scene transitions
+const origGoToScene = goToScene;
+window.goToScene = function(i) {
+  burst(window.innerWidth / 2, window.innerHeight / 2);
+  origGoToScene(i);
+};
+
+/* ─── RESET SCENE STATES ON REVISIT ─── */
+const origStartScene = startScene;
+</script>
+</body>
+</html>
